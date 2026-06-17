@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cafe Feedback Report</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#c3b091',
+                        brandHover: '#b19d7d'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center p-4 font-sans">
+
+    <div class="bg-white w-full max-w-[500px] rounded-2xl shadow-xl p-6 sm:p-8 border-t-8 border-brand relative overflow-hidden">
+        
+        <div class="flex justify-center mb-6">
+            <img src="assets\ADDINGS.png" alt="Cafe Logo" class="w-64 h-auto object-contain rounded-md">
+        </div>
+
+        <h2 class="text-2xl font-bold text-center text-gray-800 mb-2">Cafe Feedback</h2>
+        <p class="text-center text-gray-500 mb-6 text-sm">Help us improve your experience!</p>
+
+        <form id="feedbackForm" class="space-y-5">
+            
+            <div>
+                <label for="date" class="block text-sm font-medium text-gray-700 mb-1">Date of Visit</label>
+                <input type="date" id="date" name="date" required 
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand focus:border-brand outline-none transition-colors">
+            </div>
+
+            <div>
+                <label for="type" class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                <select id="type" name="type" required 
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand focus:border-brand outline-none transition-colors bg-white">
+                    <option value="" disabled selected>Select a category...</option>
+                    <option value="Food">Food</option>
+                    <option value="Serving">Serving</option>
+                    <option value="Service">Service</option>
+                    <option value="Place">Place</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="feedback" class="block text-sm font-medium text-gray-700 mb-1">Your Feedback</label>
+                <textarea id="feedback" name="feedback" rows="4" required placeholder="Tell us about your experience..."
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand focus:border-brand outline-none transition-colors resize-none"></textarea>
+            </div>
+
+            <button type="submit" id="submitBtn"
+                class="w-full bg-brand hover:bg-brandHover text-white font-semibold py-3 px-4 rounded-lg shadow-md transition-all duration-200 transform hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand">
+                Submit Report
+            </button>
+            
+        </form>
+
+        <div id="successMessage" class="hidden absolute inset-0 bg-white flex flex-col items-center justify-center p-6 text-center">
+            <div class="w-16 h-16 bg-green-100 text-green-500 rounded-full flex items-center justify-center mb-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">Thank You!</h3>
+            <p class="text-gray-500">Your feedback has been recorded.</p>
+            <button onclick="window.location.reload()" class="mt-6 text-brand font-medium hover:underline">Submit another report</button>
+        </div>
+
+    </div>
+
+    <script>
+        // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzbBcz9Txp5CfkTSU1Tm9TY8g05s4l21oVV9UqpACJeb7oaujtF3Oow90RFsp9xSLq2RA/exec';
+
+        const form = document.getElementById('feedbackForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const successMessage = document.getElementById('successMessage');
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            
+            // Change button state
+            submitBtn.textContent = 'Sending...';
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
+
+            // Collect data
+            const formData = new FormData(form);
+
+            // Send to Google Sheets
+            fetch(GOOGLE_SCRIPT_URL, { method: 'POST', body: formData })
+                .then(response => {
+                    // Show success screen
+                    form.classList.add('hidden');
+                    successMessage.classList.remove('hidden');
+                })
+                .catch(error => {
+                    console.error('Error!', error.message);
+                    alert('Something went wrong. Please try again.');
+                    
+                    // Reset button
+                    submitBtn.textContent = 'Submit Report';
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+                });
+        });
+    </script>
+</body>
+</html>
